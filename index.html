@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>MILAGE TRACKER PRO</title>
+<style>body{font-family:Arial;background:#f4f6f8;padding:15px}.container{max-width:600px;margin:auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}h1{text-align:center;color:#1f4e79}label{display:block;font-weight:bold;margin-top:10px}input{width:100%;padding:10px;box-sizing:border-box}button{width:100%;padding:12px;margin-top:15px;background:#1f4e79;color:#fff;border:none;border-radius:8px}table{width:100%;margin-top:15px;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px;text-align:center}</style>
+</head><body><div class="container"><h1>MILAGE TRACKER PRO</h1>
+<label>Date</label><input id="date" type="date">
+<label>Project</label><input id="project" type="text">
+<label>Start Mileage</label><input id="start" type="number">
+<label>End Mileage</label><input id="end" type="number">
+<label>Commute Miles</label><input id="commute" type="number" value="0">
+<button id="addBtn">Add Record</button>
+<div id="result">Ready</div>
+<table><thead><tr><th>Date</th><th>Project</th><th>Total</th><th>Project Miles</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<script>
+var STORAGE_KEY='milage_tracker_records';
+var records=[];
+try{records=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');}catch(e){records=[];}
+function saveRecords(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));}
+function render(){var body=document.getElementById('rows');body.innerHTML='';for(var i=0;i<records.length;i++){var r=records[i];var tr=document.createElement('tr');tr.innerHTML='<td>'+r.date+'</td><td>'+r.project+'</td><td>'+r.total+'</td><td>'+r.projectMiles+'</td>';body.appendChild(tr);}document.getElementById('result').innerHTML='Saved Records: '+records.length;}
+document.getElementById('date').value=new Date().toISOString().split('T')[0];
+document.getElementById('addBtn').addEventListener('click',function(){var start=parseFloat(document.getElementById('start').value);var end=parseFloat(document.getElementById('end').value);var commute=parseFloat(document.getElementById('commute').value)||0;if(isNaN(start)||isNaN(end)){alert('Enter start and end mileage');return;}if(end<start){alert('End mileage cannot be less than start mileage');return;}var total=end-start;var projectMiles=Math.max(total-commute,0);records.push({date:document.getElementById('date').value,project:document.getElementById('project').value,total:total,projectMiles:projectMiles});saveRecords();render();});
+render();
+</script></body></html>
